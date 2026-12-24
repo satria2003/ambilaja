@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ambilaja — media utility</title>
+  <meta name="description" content="Ambil audio, video, thumbnail, dan subtitle dari YouTube, TikTok, Instagram, dan 1000+ situs." />
+  <meta name="theme-color" content="#f5f4f0" />
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css?v=3" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("ambilajaTheme") || "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">ambilaja</span>
+      </a>
+      <div class="topbar-actions">
+        <a href="#history" class="nav-btn" aria-label="Riwayat">
+          <span>Riwayat</span>
+          <span id="history-count" class="badge-count hidden"></span>
+        </a>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Ganti tema" aria-label="Ganti tema">
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- WORKBENCH INPUT -->
+    <section class="workbench">
+      <div class="workbench-head">
+        <h1>Unduh media tanpa ribet.</h1>
+        <p class="sub">Tempel tautan video, audio, atau playlist untuk mulai mengekstrak.</p>
+      </div>
+
+      <form id="url-form" class="cmd-bar" autocomplete="off">
+        <span id="platform" class="source-pill" title="Sumber">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        </span>
+        <input id="url" type="url" placeholder="https://youtube.com/watch?v=..." required aria-label="Tautan media" />
+        <button type="button" id="clear-btn" class="icon-btn bare hidden" aria-label="Kosongkan">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <button type="button" id="paste-btn" class="btn-secondary">Tempel</button>
+        <button type="submit" id="fetch-btn" class="btn-solid">Cari</button>
+      </form>
+
+      <div class="meta-strip">
+        <span class="mono-list">YouTube · TikTok · Instagram · Facebook · X · SoundCloud · Vimeo · +1000 situs</span>
+        <span class="shortcut-hint">Tekan <kbd>/</kbd></span>
+      </div>
+
+      <p id="error" class="alert-error hidden" role="alert"></p>
+    </section>
+
+    <!-- SKELETON -->
+    <section id="skeleton" class="panel hidden" aria-hidden="true">
+      <div class="media-row">
+        <div class="sk sk-thumb"></div>
+        <div class="sk-col">
+          <div class="sk sk-sm"></div>
+          <div class="sk sk-lg"></div>
+          <div class="sk sk-md"></div>
+        </div>
+      </div>
+      <div class="sk sk-bar"></div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="panel hidden">
+      <div class="media-row">
+        <div class="thumb-frame">
+          <img id="thumb" alt="" />
+          <span id="duration" class="thumb-tag"></span>
+        </div>
+        <div class="media-info">
+          <div class="media-kicker">
+            <span id="site" class="site-tag"></span>
+            <span id="uploader" class="uploader"></span>
+          </div>
+          <h2 id="title"></h2>
+        </div>
+      </div>
+
+      <label id="playlist-row" class="toggle-row hidden">
+        <span class="toggle-copy">
+          <strong>Unduh seluruh playlist</strong>
+          <small id="playlist-sub">Maksimal 50 item, dikemas dalam satu arsip ZIP.</small>
+        </span>
+        <input type="checkbox" id="playlist-check" class="toggle-input" />
+      </label>
+      <p id="playlist-note" class="note-bar hidden"></p>
+
+      <div class="segmented" role="tablist" aria-label="Mode unduhan">
+        <button type="button" class="seg-btn active" data-mode="audio" role="tab">Audio</button>
+        <button type="button" class="seg-btn" data-mode="video" role="tab">Video</button>
+        <button type="button" class="seg-btn" data-mode="thumbnail" role="tab">Thumbnail</button>
+        <button type="button" class="seg-btn" data-mode="subtitle" role="tab">Subtitle</button>
+      </div>
+
+      <div class="controls-body">
+        <div id="opt-audio" class="opt-pane">
+          <div class="field-group">
+            <span class="field-label">Format</span>
+            <div id="audio-formats" class="pill-row"></div>
+          </div>
+          <div id="bitrate-wrap" class="field-group">
+            <span class="field-label">Bitrate</span>
+            <div id="bitrates" class="pill-row"></div>
+          </div>
+          <p id="audio-desc" class="field-desc"></p>
+        </div>
+
+        <div id="opt-video" class="opt-pane hidden">
+          <div class="field-group">
+            <span class="field-label">Resolusi MP4</span>
+            <div id="video-qualities" class="pill-row"></div>
+          </div>
+        </div>
+
+        <div id="opt-thumbnail" class="opt-pane hidden">
+          <p class="note-bar">Mengambil gambar sampul resolusi tertinggi dalam format JPG.</p>
+        </div>
+
+        <div id="opt-subtitle" class="opt-pane hidden">
+          <div class="field-group">
+            <span class="field-label">Bahasa (SRT)</span>
+            <div class="select-box">
+              <select id="sub-lang" aria-label="Bahasa subtitle"></select>
+            </div>
+          </div>
+          <p id="no-subs" class="note-bar warn hidden">Tidak ada subtitle yang tersedia untuk video ini.</p>
+        </div>
+
+        <details id="opt-trim" class="trim-box">
+          <summary>
+            <span>Potong durasi <span class="opt-muted">opsional</span></span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="trim-fields">
+            <label>
+              <span>Mulai</span>
+              <input id="trim-start" type="text" placeholder="0:00" inputmode="decimal" />
+            </label>
+            <span class="trim-sep">—</span>
+            <label>
+              <span>Selesai</span>
+              <input id="trim-end" type="text" placeholder="akhir" inputmode="decimal" />
+            </label>
+          </div>
+          <p id="trim-hint" class="field-desc">Format <code>m:ss</code> atau detik, misal <code>1:30</code>.</p>
+        </details>
+      </div>
+
+      <div class="action-bar">
+        <button id="convert-btn" class="btn-accent" type="button">Ambil MP3</button>
+      </div>
+
+      <div id="progress-wrap" class="status-box hidden" aria-live="polite">
+        <div class="status-head">
+          <span id="progress-text">Menyiapkan…</span>
+          <span id="progress-pct" class="mono">0%</span>
+        </div>
+        <div class="meter"><div id="progress-bar"></div></div>
+        <div class="stage-row">
+          <span class="stage" data-step="1">01 Unduh</span>
+          <span class="stage" data-step="2">02 Konversi</span>
+          <span class="stage" data-step="3">03 Selesai</span>
+        </div>
+      </div>
+
+      <div id="success" class="done-box hidden">
+        <div class="done-copy">
+          <span class="done-kicker">SELESAI · UNDUHAN DIMULAI</span>
+          <p id="success-file" class="done-file"></p>
+        </div>
+        <a id="download-btn" class="btn-solid">Simpan ulang</a>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="history-section">
+      <div class="history-head">
+        <h2>Riwayat</h2>
+        <button id="clear-history" class="link-btn" type="button">Bersihkan</button>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="history-empty">Belum ada berkas yang diunduh.</p>
+    </section>
+
+    <footer class="footer">
+      <span>ambilaja · lokal di perangkat ini</span>
+      <span>Berkas sementara dihapus otomatis setelah 30 menit</span>
+    </footer>
+  </main>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="/app.js?v=3"></script>
+</body>
+</html>
