@@ -31,32 +31,17 @@ git clone https://github.com/satria2003/ambilaja.git
 cd ambilaja
 ```
 
-### 2. Buat virtual environment & instal dependensi
+### 2. Jalankan aplikasi
 
-**Windows (PowerShell / CMD):**
+**Windows (paling mudah — otomatis):**
+Klik dua kali [`run.bat`](run.bat). Pada penggunaan pertama, skrip akan otomatis membuat `.venv`, menginstal semua dependensi, lalu membuka `http://127.0.0.1:8000` di browser. Jangan tutup jendela terminal selama aplikasi digunakan.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-**macOS / Linux:**
+**macOS / Linux (atau manual di Windows):**
 
 ```bash
+# macOS / Linux
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-```
-
-### 3. Jalankan server
-
-- **Windows:** klik dua kali [`run.bat`](run.bat) — browser akan otomatis membuka `http://127.0.0.1:8000`. Jangan tutup jendela terminal selama aplikasi digunakan.
-- **Manual (Windows / macOS / Linux):**
-
-```bash
-# Windows
-.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
-
-# macOS / Linux
 .venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
